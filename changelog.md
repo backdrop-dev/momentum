@@ -2,11 +2,20 @@
 
 ## [Unreleased]
 
+## [0.1.3] - 12.08.2026
+
 ### Added
 - Customize → Theme: Global → Colors and Customize → Theme: Content → Typography, from `backdrop-dev/customize`. Both write to Chassis, so the controls start at the design's current values and a change overrides `chassis.json` without editing it; a control left alone changes nothing. Colors: text, muted text, dividers, alternate background, accent, text on accent, links, links on hover, headings, and header and footer colors. Typography: body font, heading font, base font size and line height. The fonts are Fira Sans, Lato, Open Sans, Ubuntu, Merriweather and Alegreya from `backdrop-dev/fonts`, plus "Theme default" and the system stacks; the Typography component loads a font only when it is picked, so Momentum still loads no fonts by default. Both preview live.
 
 ### Changed
 - Requires `backdrop-dev/customize` `^1.0.6`, the release that loads the fonts Typography offers, and `techkodeninja/chassis` `^0.2.3`, which has the overrides the controls use.
+- Requires `backdrop-dev/resources` `^1.0`, which reads the `manifest.json` Vite builds so the theme can enqueue Vite-built files by source path. It replaces Momentum's hand-rolled `app/Vite/` glue (`Momentum\Vite\Provider` and `Momentum\Vite\asset()`), which is removed. Vite, Node, `vite.config.js` and `npm run build` all stay: resources only reads Vite's output, it does not compile SCSS or replace Vite.
+- The submenu in the primary menu stays on one line on desktop. The dropdown grows to its longest item (`min-width: max-content`) and submenu links use `white-space: nowrap`, in `resources/scss/screen.scss`. Chassis's dropdown was `min-width: 12rem` with no `white-space` rule, so longer labels such as "Page Markup And Formatting" wrapped inside the 12rem box. Chassis itself is not changed.
+
+### Fixed
+- The Plugins settings tab no longer renders blank cards or duplicates. Active plugins are populated from their plugin headers instead of empty options, and the dedupe compares slugs: config keys are bare slugs while `active_plugins` values are paths (`slug/slug.php`). The hide check for `classicpress-directory-integration` now matches by slug, and card element IDs use the slug instead of the raw path.
+- The Customizer no longer enqueues broken asset URLs when the theme has not been built. The controls and preview enqueues return early when there is no build, so a fresh clone loads no 404 Customizer assets.
+- The Vite asset resolver's bogus-URL fallback is gone with `app/Vite/`. It used to return the logical source path (for example `.../public/assets/resources/scss/screen.scss`) as if it were built, a path that can never exist.
 
 ## [0.1.2] - 11.23.2026
 
