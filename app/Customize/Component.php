@@ -19,7 +19,9 @@ use Backdrop\App;
 use Backdrop\Contracts\Bootable;
 use Backdrop\Tools\Collection;
 
-use function Momentum\Vite\asset;
+use function Backdrop\Resources\enqueue_script;
+use function Backdrop\Resources\enqueue_style;
+use function Backdrop\Resources\is_built;
 use Backdrop\Customize\Component as Customize;
 
 class Component extends Customize implements Bootable {
@@ -51,11 +53,17 @@ class Component extends Customize implements Bootable {
 	 */
 	public function controlsEnqueue() {
 
+		// No build, no assets: without this guard the Customizer would enqueue
+		// 404 URLs for the controls style/script (see H2 in the 2026-12-08 review).
+		if ( ! is_built() ) {
+			return;
+		}
+
 		// Enqueue controls style.
-		wp_enqueue_style( 'momentum-customize-controls', asset( 'resources/scss/customize-controls.scss' ), [], null );
+		enqueue_style( 'momentum-customize-controls', 'resources/scss/customize-controls.scss' );
 
 		// Enqueue controls script.
-		wp_enqueue_script( 'momentum-customize-controls', asset( 'resources/js/customize-controls.js' ), [ 'customize-controls' ], null, true );
+		enqueue_script( 'momentum-customize-controls', 'resources/js/customize-controls.js', [ 'customize-controls' ] );
 
 		// Set up a new collection to store our JSON.
 		$json = new Collection();
@@ -78,8 +86,13 @@ class Component extends Customize implements Bootable {
 	 */
 	public function previewEnqueue() {
 
+		// No build, no assets: same guard as controlsEnqueue().
+		if ( ! is_built() ) {
+			return;
+		}
+
 		// Enqueue preview script.
-		wp_enqueue_script( 'momentum-customize-preview', asset( 'resources/js/customize-preview.js' ), [ 'customize-preview' ], null, true );
+		enqueue_script( 'momentum-customize-preview', 'resources/js/customize-preview.js', [ 'customize-preview' ] );
 
 		// Set up a new collection to store our JSON.
 		$json = new Collection();

@@ -32,7 +32,8 @@
         "backdrop-dev/theme": "^1.0.7",
         "backdrop-dev/tools": "^1.0.1",
         "backdrop-dev/view": "^1.0.3",
-        "techkodeninja/chassis": "^0.2.3"
+        "techkodeninja/chassis": "^0.2.3",
+        "backdrop-dev/resources": "^1.0"
     },
     "require-dev": {
         "dealerdirect/phpcodesniffer-composer-installer": "*",

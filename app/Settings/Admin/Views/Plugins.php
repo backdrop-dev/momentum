@@ -95,16 +95,44 @@ class Plugins extends View {
 		$contents = file_get_contents( get_parent_theme_file_path( 'config/plugins.json' ) );
 		$config   = json_decode( $contents, true );
 
-		// Add all active plugins to the collection.
-		$active_plugins = get_option( 'active_plugins', [] );
-		foreach ( $active_plugins as $plugin ) {
-			$plugins->add( $plugin, [] );
+		if ( ! is_array( $config ) ) {
+			$config = [];
 		}
 
-		// Remove any active plugins from the config.
+		// Add all active plugins to the collection, populated from their headers
+		// so the cards show a label, author and description instead of blanks.
+		// Active plugins are paths (slug/slug.php) while config keys are bare
+		// slugs, so compare slugs, not the full path.
+		if ( ! function_exists( 'get_plugin_data' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
+
+		$active_plugins = get_option( 'active_plugins', [] );
+
 		foreach ( $active_plugins as $plugin ) {
-			if ( isset( $config[ $plugin ] ) ) {
-				unset( $config[ $plugin ] );
+			$slug = dirname( $plugin );
+
+			if ( '.' === $slug ) {
+				$slug = basename( $plugin, '.php' );
+			}
+
+			$options = [];
+			$file    = WP_PLUGIN_DIR . '/' . $plugin;
+
+			if ( is_file( $file ) ) {
+				$data    = get_plugin_data( $file, false, false );
+				$options = [
+					'label'       => $data['Name'] ?? '',
+					'author'      => $data['Author'] ?? '',
+					'description' => $data['Description'] ?? '',
+				];
+			}
+
+			$plugins->add( $plugin, $options );
+
+			// Remove the matching config entry so the plugin isn't listed twice.
+			if ( isset( $config[ $slug ] ) ) {
+				unset( $config[ $slug ] );
 			}
 		}
 

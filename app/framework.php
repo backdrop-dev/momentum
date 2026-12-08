@@ -61,7 +61,7 @@ $theme->provider( Momentum\Layout\Provider::class );
 $theme->provider( Momentum\Menu\Provider::class );
 $theme->provider( Momentum\Settings\Provider::class );
 $theme->provider( Momentum\Sidebar\Provider::class );
-$theme->provider( Momentum\Vite\Provider::class );
+$theme->provider( Backdrop\Resources\Provider::class );
 
 # ------------------------------------------------------------------------------
 # Perform bootstrap actions.

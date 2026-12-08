@@ -10,7 +10,11 @@
  */
 
 namespace Momentum;
-use function Momentum\Vite\asset;
+
+use function Backdrop\Resources\asset;
+use function Backdrop\Resources\enqueue_script;
+use function Backdrop\Resources\enqueue_style;
+use function Backdrop\Resources\is_built;
 
 /**
  * Enqueue Scripts and Styles
@@ -21,24 +25,22 @@ use function Momentum\Vite\asset;
  */
 add_action( 'wp_enqueue_scripts', function() {
 
-	// Assets are enqueued by their source path. `Momentum\Vite\asset()` looks them up in Vite's
-	// manifest.json, which maps them to the built files, whose names change with their contents.
+	// Assets are enqueued by their source path. `Backdrop\Resources\enqueue_style()`
+	// and `enqueue_script()` look them up in Vite's manifest.json, which maps them
+	// to the built files, whose names change with their contents. Both return false
+	// and enqueue nothing when there is no build, so no broken URLs are printed.
 
 	// The theme's own styles, loaded after Chassis (the `chassis` handle) so they can build on it.
 	// The page structure, the menu and the design settings in `chassis.json` come from Chassis.
 	// Skipped while the built file is empty, so the page doesn't download nothing.
-	$screen = asset( 'resources/scss/screen.scss' );
-
-	if ( has_content( $screen ) ) {
-		wp_enqueue_style( 'momentum-screen', $screen, wp_style_is( 'chassis', 'registered' ) ? [ 'chassis' ] : [], null );
+	if ( is_built() && has_content( asset( 'resources/scss/screen.scss' ) ) ) {
+		enqueue_style( 'momentum-screen', 'resources/scss/screen.scss', wp_style_is( 'chassis', 'registered' ) ? [ 'chassis' ] : [] );
 	}
 
 	// The theme's own scripts.
 	// Chassis's script already runs the menu. Skipped while empty, like the stylesheet.
-	$app = asset( 'resources/js/app.js' );
-
-	if ( has_content( $app ) ) {
-		wp_enqueue_script( 'momentum-app', $app, [], null, true );
+	if ( is_built() && has_content( asset( 'resources/js/app.js' ) ) ) {
+		enqueue_script( 'momentum-app', 'resources/js/app.js' );
 	}
 
 	// Loads ClassicPress' comment-reply script where appropriate.
@@ -53,12 +55,23 @@ add_action( 'wp_enqueue_scripts', function() {
  *
  * @since  0.0.1
  * @access public
- * @param  string $url The file's URL, from `Momentum\Vite\asset()`.
+ * @param  string $url The file's URL, from `Backdrop\Resources\asset()`.
  * @return bool
  */
 function has_content( string $url ): bool {
 
-	$path = str_replace( trailingslashit( get_template_directory_uri() ), trailingslashit( get_template_directory() ), strtok( $url, '?' ) );
+	if ( '' === $url ) {
+		return false;
+	}
+
+	$path = $url;
+
+	foreach ( [ [ get_template_directory_uri(), get_template_directory() ], [ get_stylesheet_directory_uri(), get_stylesheet_directory() ] ] as $pair ) {
+		if ( 0 === strpos( $url, trailingslashit( $pair[0] ) ) ) {
+			$path = str_replace( trailingslashit( $pair[0] ), trailingslashit( $pair[1] ), strtok( $url, '?' ) );
+			break;
+		}
+	}
 
 	return is_file( $path ) && '' !== trim( (string) file_get_contents( $path ) );
 }

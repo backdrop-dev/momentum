@@ -55,17 +55,32 @@ class Plugin {
     }
 
     /**
+     * The plugin slug: the directory for `slug/slug.php` paths, the bare slug
+     * for config entries, or the file name without `.php` for single-file plugins.
+     */
+    public function slug() {
+        $slug = dirname( $this->name );
+
+        return '.' === $slug ? basename( $this->name, '.php' ) : $slug;
+    }
+
+    /**
      * Renders the plugin card HTML.
      */
     public function displayCard() {
-        if ( $this->name === 'classicpress-directory-integration/classicpress-directory-integration.php' ) {
+        // ClassicPress Directory Integration is managed elsewhere, so it is
+        // not offered here. Match by slug, so both the bare config slug and
+        // the `slug/slug.php` active-plugin path are hidden.
+        if ( 'classicpress-directory-integration' === $this->slug() ) {
             return;
         }
+
+        $slug = sanitize_key( $this->slug() );
         ?>
-        <div class="plugin-card" aria-describedby="<?php echo esc_attr( sprintf( '%1$s-action %1$s-name', $this->name() ) ) ?>" data-slug="<?php echo esc_attr( $this->name() ) ?>">
+        <div class="plugin-card" aria-describedby="<?php echo esc_attr( sprintf( '%s-name', $slug ) ) ?>" data-slug="<?php echo esc_attr( $slug ) ?>">
 
             <div class="plugin-title" style="padding: 0 1rem">
-                <h2 class="plugin-name" id="<?php echo esc_attr( sprintf( '%s-name', $this->name() ) ) ?>" style="margin-bottom: 0.25rem;">
+                <h2 class="plugin-name" id="<?php echo esc_attr( sprintf( '%s-name', $slug ) ) ?>" style="margin-bottom: 0.25rem;">
                     <?php echo esc_html( $this->label() ) ?>
                 </h2>
                 <?php echo esc_html( wp_strip_all_tags( $this->author() ) ); ?>
