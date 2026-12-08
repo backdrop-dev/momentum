@@ -24,3 +24,33 @@
 /// @author Benjamin Lu <benlumia007@gmail.com>
 /// @link   https://luthemes.com/portfolio/momentum
 ////
+
+@use "techkodeninja/chassis/scss/02.tools" as ui;
+
+// Submenu text stays on one line (desktop dropdown only).
+//
+// Chassis caps a dropdown at `min-width: 12rem` with no `white-space`
+// rule, so a longer label — e.g. "Page Markup And Formatting" under
+// "About The Tests" — wraps onto two lines inside the 12rem box.
+// Let the dropdown grow to its longest item instead, and keep each
+// submenu link on a single line. Scoped to the dropdown (`ul` inside
+// `.app-nav__menu`) and to the `medium` breakpoint and up, so the
+// top-level row is untouched and the phone panel — a full-width,
+// scrolling panel — still wraps naturally instead of overflowing
+// the viewport.
+@include ui.up( medium ) {
+	.app-nav__menu {
+		ul {
+			min-width: max-content;
+
+			li {
+				flex-wrap: nowrap;
+			}
+
+			a {
+				flex: 1 0 auto;
+				white-space: nowrap;
+			}
+		}
+	}
+}
